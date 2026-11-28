@@ -63,3 +63,25 @@ Generated output does not automatically inherit a single universal license. The 
 Teacher inference and student training are separate workloads. On an 8 GB GPU, use suitably quantized teacher checkpoints and modest context/output lengths; CPU offload may be necessary. Generate examples in short batches and save outputs incrementally. This workflow does not imply that PyTorch training on the RX 7600 is supported: verify the exact backend independently.
 
 Distillation improves the diversity and instructional value of the corpus, but it does not make a very small student equivalent to a large teacher. Evaluate the student on held-out tasks and actual compile/test success, not training loss alone.
+
+## Fully automated local run
+
+The repository includes a starter task bank at `data/tasks/systems.jsonl` and an orchestrator:
+
+```bash
+python -m pip install -e ".[dev]"
+python tools/run_pipeline.py --steps 10000
+```
+
+Before running, set the exact model IDs and local endpoints in `configs/teachers.yaml`, then replace each `REVIEW_REQUIRED` model-license field only after reviewing the exact checkpoint terms. The pipeline refuses to train on teacher records whose model-license metadata remains unreviewed. To add a source corpus, pass `--source-corpus`; every source record must include repository ID, URL, immutable revision and reviewed license ID.
+
+The full pipeline performs generation, compile-only validation, provenance/license checks, deduplication, train/validation split, tokenizer training, student training, held-out next-token evaluation and export to `artifacts/final/`. The default student config is `configs/model-8gb.yaml` (approximately 90M parameters); `configs/model.yaml` is the small correctness-test configuration.
+
+Run the exported model with:
+
+```bash
+python tools/generate.py --prompt "Write a safe Rust file reader with a size limit"
+```
+
+Compiler checks are not a security sandbox. They do not execute the generated program, but compilers process untrusted source; run the pipeline in a disposable environment without secrets. The held-out metric is token loss/perplexity, not a coding benchmark. A model artifact is not considered useful until it passes independent code-generation, compile and test benchmarks.
+
