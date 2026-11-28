@@ -70,6 +70,14 @@ def main() -> None:
 
     if not 0.01 <= args.validation_ratio <= 0.5:
         parser.error("--validation-ratio must be between 0.01 and 0.5")
+    import torch
+    if args.device == "cuda" and not torch.cuda.is_available():
+        parser.error("PyTorch cannot see a CUDA/ROCm-compatible GPU; verify the installed backend.")
+    if args.device is None and not torch.cuda.is_available():
+        parser.error(
+            "No PyTorch GPU backend detected. For a small CPU smoke test, explicitly use "
+            "--device cpu --model-config configs/model.yaml --steps 20."
+        )
     if args.reuse_teacher_data and args.skip_teachers:
         parser.error("--reuse-teacher-data cannot be combined with --skip-teachers")
     if args.source_corpus is None and args.skip_teachers:
