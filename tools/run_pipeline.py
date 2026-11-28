@@ -102,6 +102,8 @@ def main() -> None:
                 raise SystemExit(
                     f"Source record {index} lacks provenance fields: {', '.join(missing)}"
                 )
+            if str(row.get("license_id", "")).upper() in {"REVIEW_REQUIRED", "UNKNOWN", "NONE"}:
+                raise SystemExit(f"Source record {index} has unreviewed license metadata")
         combined.extend(source_rows)
 
     accepted_teacher = 0
