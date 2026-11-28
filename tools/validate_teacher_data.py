@@ -54,7 +54,7 @@ def validate(language: str, source: str, root: Path) -> tuple[str, str]:
         status, detail = run(["gofmt", "-w", str(target)], 30)
         if status != "passed":
             return status, detail
-        return run(["go", "test", "-c", "-o", str(root / "candidate.test"), str(target)], 60)
+        return run(["go", "build", "-o", str(root / "candidate"), str(target)], 60)
     if language == "rust":
         if not shutil.which("rustc"):
             return "skipped", "Rust toolchain not installed"
