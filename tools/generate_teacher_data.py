@@ -24,9 +24,10 @@ def post_chat(endpoint: str, model: str, prompt: str, *, temperature: float,
         "max_tokens": max_tokens,
         "messages": [
             {"role": "system", "content": (
-                "You are a systems-programming coding assistant. Return a complete, "
-                "self-contained implementation. Prefer standard libraries, explain "
-                "assumptions briefly, and never claim code was tested unless it was."
+                "You are a systems-programming code generator. Return ONLY complete source code, "
+                "with no Markdown fences, preamble or explanation. Use the requested language "
+                "and standard library where possible. Include tests in the source when requested. "
+                "Never claim code was tested unless it was."
             )},
             {"role": "user", "content": prompt},
         ],
