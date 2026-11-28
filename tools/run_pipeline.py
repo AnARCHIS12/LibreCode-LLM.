@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -93,7 +94,15 @@ def main() -> None:
 
     combined: list[dict] = []
     if args.source_corpus is not None:
-        combined.extend(read_jsonl(args.source_corpus))
+        source_rows = read_jsonl(args.source_corpus)
+        required_provenance = ("repository_id", "repository_url", "revision", "license_id")
+        for index, row in enumerate(source_rows, 1):
+            missing = [key for key in required_provenance if not row.get(key)]
+            if missing:
+                raise SystemExit(
+                    f"Source record {index} lacks provenance fields: {', '.join(missing)}"
+                )
+        combined.extend(source_rows)
 
     accepted_teacher = 0
     if not args.skip_teachers:
@@ -106,7 +115,14 @@ def main() -> None:
                 statuses[result["line"]] = result["status"]
         for line_no, record in enumerate(read_jsonl(teacher_raw), 1):
             status = statuses.get(line_no, "missing")
+            license_id = str(record.get("declared_model_license", "REVIEW_REQUIRED"))
+            if license_id == "REVIEW_REQUIRED":
+                print(f"rejecting teacher record {line_no}: model license not reviewed")
+                continue
             if status == "passed" or (args.keep_unvalidated and status == "skipped"):
+                matches = re.findall(r"```(?:[a-zA-Z0-9_+-]+)?\s*\n(.*?)\n```", record["text"], re.S)
+                if matches:
+                    record["text"] = max(matches, key=len).strip()
                 record["validation_status"] = status
                 combined.append(record)
                 accepted_teacher += 1
