@@ -10,16 +10,29 @@ LibreCode-LLM uses a **hybrid data strategy**:
 
 This remains a from-scratch student architecture and fresh set of weights. It is **not** weight extraction or a copy of the teacher models. Teacher-generated examples transfer some behavior and knowledge, so the resulting training data is not exclusively human-written or raw source code.
 
-## Configure local teachers
+## Configure and download local teachers
 
-Edit `configs/teachers.yaml`. The defaults assume two OpenAI-compatible local endpoints:
+The default configuration selects two compact GGUF models intended for inference on an 8 GB GPU:
 
-- Qwen Coder: `http://127.0.0.1:8080/v1`
-- DeepSeek Coder: `http://127.0.0.1:8081/v1`
+- Qwen2.5-Coder 1.5B Instruct, Q4_K_M.
+- DeepSeek-Coder 1.3B Instruct, Q4_K_M.
 
-Change each endpoint and `model` to match the exact model ID exposed by your local inference server. The placeholder model IDs deliberately prevent accidental calls to a wrong model. The script supports servers exposing `/chat/completions`; no hosted API is required. Set `LIBRECODE_API_KEY` only if your local server requires a key.
+Install `llama-server` from llama.cpp with a backend appropriate for the GPU (for an AMD Vulkan build, ensure Vulkan support is enabled). The executable must be on `PATH`, or set `LLAMA_SERVER` to its absolute path. Install the project dependencies, then run:
 
-The exact checkpoint, quantization, revision and license must be checked by the operator. A family name such as “Qwen Coder” or “DeepSeek Coder” is not enough to establish the license. Keep `license_id` as `REVIEW_REQUIRED` until the precise checkpoint's model card and terms have been reviewed.
+```bash
+python -m pip install -e ".[dev]"
+python tools/download_teachers.py
+```
+
+This downloads the configured GGUF files into `models/teachers/`. To automatically download, start each model sequentially, generate all task responses, and stop each server before loading the next model, run:
+
+```bash
+python tools/run_teachers.py
+```
+
+The runner uses a local OpenAI-compatible endpoint at `127.0.0.1:8080`. It defaults to 4,096 context tokens and full GPU-layer offload; use `--gpu-layers 0` for CPU inference or adjust `--ctx-size` if needed. No hosted inference API is used.
+
+The model revisions currently use the Hugging Face `main` branch. For strict reproducibility, replace each `revision` with a reviewed immutable commit SHA. Keep `license_id` as `REVIEW_REQUIRED` until the exact underlying model license and the GGUF distributor's provenance/terms have been reviewed. In particular, a GGUF conversion does not remove DeepSeek's original model-license conditions.
 
 ## Task format
 
@@ -73,7 +86,7 @@ python -m pip install -e ".[dev]"
 python tools/run_pipeline.py --steps 10000
 ```
 
-Before running, set the exact model IDs and local endpoints in `configs/teachers.yaml`, then replace each `REVIEW_REQUIRED` model-license field only after reviewing the exact checkpoint terms. The pipeline refuses to train on teacher records whose model-license metadata remains unreviewed. To add a source corpus, pass `--source-corpus`; every source record must include repository ID, URL, immutable revision and reviewed license ID.
+Before running, install `llama-server` and ensure it is available on `PATH` (or set `LLAMA_SERVER`). The pipeline automatically downloads the configured GGUF models and launches them sequentially. Replace each `REVIEW_REQUIRED` model-license field only after reviewing the exact underlying checkpoint terms; the pipeline refuses to train on teacher records whose model-license metadata remains unreviewed. To add a source corpus, pass `--source-corpus`; every source record must include repository ID, URL, immutable revision and reviewed license ID.
 
 The full pipeline performs allowlisted source collection, teacher generation, compile-only validation, provenance/license checks, deduplication, train/validation split, tokenizer training, student training, held-out next-token evaluation and export to `artifacts/final/`. It requires at least 1,000,000 training tokens unless `--allow-small-corpus` is explicitly supplied for a non-final experiment. This is only a minimum data gate, not a quality guarantee. The default student config is `configs/model-8gb.yaml` (approximately 90M parameters); `configs/model.yaml` is the small correctness-test configuration.
 
