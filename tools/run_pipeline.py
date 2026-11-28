@@ -53,7 +53,7 @@ def main() -> None:
                         help="Reviewed source JSONL; omit only for teacher-only experiments")
     parser.add_argument("--tasks", type=Path, default=Path("data/tasks/systems.jsonl"))
     parser.add_argument("--teacher-config", type=Path, default=Path("configs/teachers.yaml"))
-    parser.add_argument("--model-config", type=Path, default=Path("configs/model.yaml"))
+    parser.add_argument("--model-config", type=Path, default=Path("configs/model-8gb.yaml"))
     parser.add_argument("--training-config", type=Path, default=Path("configs/training.yaml"))
     parser.add_argument("--steps", type=int, default=None)
     parser.add_argument("--device", default=None, help="cpu or cuda; backend must be tested")
