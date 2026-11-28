@@ -50,7 +50,8 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-corpus", type=Path,
-                        help="Reviewed source JSONL; omit only for teacher-only experiments")
+                        help="Reviewed source JSONL; omit to use configs/sources.yaml")
+    parser.add_argument("--source-manifest", type=Path, default=Path("configs/sources.yaml"))
     parser.add_argument("--tasks", type=Path, default=Path("data/tasks/systems.jsonl"))
     parser.add_argument("--teacher-config", type=Path, default=Path("configs/teachers.yaml"))
     parser.add_argument("--model-config", type=Path, default=Path("configs/model-8gb.yaml"))
@@ -95,6 +96,13 @@ def main() -> None:
     raw_dir.mkdir(parents=True, exist_ok=True)
     processed_dir.mkdir(parents=True, exist_ok=True)
     token_dir.mkdir(parents=True, exist_ok=True)
+    source_corpus = args.source_corpus
+    if source_corpus is None and args.source_manifest.is_file():
+        collected_sources = data_dir / "raw" / "sources.jsonl"
+        execute([sys.executable, "tools/collect_sources.py",
+                 "--config", str(args.source_manifest), "--output", str(collected_sources)])
+        if collected_sources.is_file() and collected_sources.stat().st_size:
+            source_corpus = collected_sources
 
     teacher_raw = raw_dir / "pipeline.jsonl"
     validation_report = raw_dir / "pipeline.validation.jsonl"
@@ -111,8 +119,8 @@ def main() -> None:
                      "--report", str(validation_report)])
 
     combined: list[dict] = []
-    if args.source_corpus is not None:
-        source_rows = read_jsonl(args.source_corpus)
+    if source_corpus is not None:
+        source_rows = read_jsonl(source_corpus)
         required_provenance = ("repository_id", "repository_url", "revision", "license_id")
         for index, row in enumerate(source_rows, 1):
             missing = [key for key in required_provenance if not row.get(key)]
