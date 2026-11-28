@@ -1,0 +1,12 @@
+seed: 1337
+batch_size: 1
+gradient_accumulation_steps: 16
+max_steps: 10000
+learning_rate: 0.0003
+weight_decay: 0.1
+warmup_steps: 200
+log_interval: 10
+save_interval: 500
+checkpoint_dir: checkpoints
+precision: fp32
+# Start with fp32 CPU tests. Enable bf16/fp16 only after backend validation.

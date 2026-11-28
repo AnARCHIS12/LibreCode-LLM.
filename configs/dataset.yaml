@@ -1,0 +1,32 @@
+allowed_extensions:
+  - .c
+  - .h
+  - .cc
+  - .cpp
+  - .hpp
+  - .rs
+  - .go
+  - .py
+  - .sh
+  - .bash
+  - .S
+  - .s
+  - .java
+  - .kt
+  - .dart
+  - .js
+  - .jsx
+  - .ts
+  - .tsx
+  - .php
+  - .sql
+  - .mk
+  - .toml
+  - .yaml
+  - .yml
+  - .json
+  - .cmake
+  - .xml
+  - .dockerfile
+max_file_bytes: 1048576
+preserve_comments: true
