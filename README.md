@@ -105,7 +105,7 @@ Then run the full local pipeline (teacher generation, compile-only validation, p
 python tools/run_pipeline.py --steps 10000
 ```
 
-Add a reviewed source corpus with mandatory `repository_id`, `repository_url`, `revision`, and `license_id` metadata:
+Populate `configs/sources.yaml` with local Git checkouts, pinned commit SHAs and reviewed licenses; the pipeline scans them automatically. Alternatively, pass a prepared JSONL corpus with mandatory `repository_id`, `repository_url`, `revision`, and `license_id` metadata:
 
 ```bash
 python tools/run_pipeline.py --source-corpus data/accepted/source.jsonl --steps 10000
@@ -117,7 +117,7 @@ The starter teacher task bank is `data/tasks/systems.jsonl`. The full pipeline d
 python tools/generate.py --prompt "Write a safe Rust file reader with a size limit" --max-new-tokens 256
 ```
 
-Training time and model quality depend on corpus size, training steps, and the locally available PyTorch backend. The pipeline does not make an unsupported GPU backend work automatically. Checkpointing remains resumable. If a run is interrupted, reuse the exact saved teacher outputs and validation report with `python tools/run_pipeline.py --reuse-teacher-data --resume checkpoints/latest.pt --steps 10000`. The current held-out metric is next-token loss/perplexity, not a coding benchmark, and successful compilation is not proof of program correctness.
+The pipeline requires at least 1,000,000 training tokens by default; `--allow-small-corpus` bypasses this gate for experiments only. This threshold is not a guarantee of coding ability: a genuinely useful from-scratch code model will need a much larger, diverse corpus and independent benchmarks. To run a small CPU smoke test, use `python tools/run_pipeline.py --device cpu --model-config configs/model.yaml --steps 20 --allow-small-corpus`. Check AMD GPU visibility with `python -c 'import torch; print(torch.cuda.is_available(), torch.version.hip)'`. Training time and model quality depend on corpus size, training steps, and the locally available PyTorch backend. The pipeline does not make an unsupported GPU backend work automatically. Checkpointing remains resumable. If a run is interrupted, reuse the exact saved teacher outputs and validation report with `python tools/run_pipeline.py --reuse-teacher-data --resume checkpoints/latest.pt --steps 10000`. The current held-out metric is next-token loss/perplexity, not a coding benchmark, and successful compilation is not proof of program correctness.
 
 See [the full hybrid workflow guide](docs/DISTILLATION.md).
 
