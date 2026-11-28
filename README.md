@@ -111,7 +111,7 @@ Add a reviewed source corpus with mandatory `repository_id`, `repository_url`, `
 python tools/run_pipeline.py --source-corpus data/accepted/source.jsonl --steps 10000
 ```
 
-The starter teacher task bank is `data/tasks/systems.jsonl`. The pipeline writes the exported student to `artifacts/final/`. To generate code:
+The starter teacher task bank is `data/tasks/systems.jsonl`. The full pipeline defaults to `configs/model-8gb.yaml`, an approximately 90-million-parameter student configuration intended as an 8 GB-class experiment; the smaller `configs/model.yaml` remains useful for quick correctness tests. The pipeline writes the exported student to `artifacts/final/`. To generate code:
 
 ```bash
 python tools/generate.py --prompt "Write a safe Rust file reader with a size limit" --max-new-tokens 256
