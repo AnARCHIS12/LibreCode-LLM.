@@ -175,12 +175,27 @@ def main() -> None:
     if len(combined) < 2:
         raise SystemExit("At least two distinct records are needed for train/validation split.")
 
+    # Keep outputs for the same teacher task and files from the same repository together.
+    groups: dict[str, list[dict]] = {}
+    for index, row in enumerate(combined):
+        if row.get("task_id"):
+            group_id = "task:" + str(row["task_id"])
+        elif row.get("repository_id"):
+            group_id = "repository:" + str(row["repository_id"])
+        else:
+            group_id = "record:" + str(index)
+        groups.setdefault(group_id, []).append(row)
+    group_ids = list(groups)
+    if len(group_ids) < 2:
+        raise SystemExit("Need at least two independent task/repository groups for a leakage-safe validation split.")
     rng = random.Random(args.seed)
-    rng.shuffle(combined)
-    val_count = max(1, int(len(combined) * args.validation_ratio))
-    val_rows, train_rows = combined[:val_count], combined[val_count:]
-    if not train_rows:
-        raise SystemExit("Training split is empty; add more records or lower validation ratio.")
+    rng.shuffle(group_ids)
+    val_group_count = max(1, int(len(group_ids) * args.validation_ratio))
+    val_group_ids = set(group_ids[:val_group_count])
+    val_rows = [row for key, rows in groups.items() if key in val_group_ids for row in rows]
+    train_rows = [row for key, rows in groups.items() if key not in val_group_ids for row in rows]
+    if not train_rows or not val_rows:
+        raise SystemExit("Training or validation split is empty; add more independent groups.")
 
     train_jsonl = processed_dir / "train.jsonl"
     val_jsonl = processed_dir / "validation.jsonl"
