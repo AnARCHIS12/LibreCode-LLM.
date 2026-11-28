@@ -5,6 +5,7 @@ import argparse
 import random
 from pathlib import Path
 
+import numpy as np
 import torch
 import yaml
 
@@ -69,19 +70,19 @@ def main() -> None:
         training_values = _load_yaml(args.training_config)
         seed = int(training_values.pop("seed", 1337))
         random.seed(seed)
+        np.random.seed(seed)
         torch.manual_seed(seed)
         if torch.cuda.is_available():
             torch.cuda.manual_seed_all(seed)
         model = LibreCodeLM(ModelConfig(**model_values))
-        steps = args.steps if args.steps is not None else int(training_values.pop("max_steps", 10000))
+        steps = args.steps if args.steps is not None else int(training_values.get("max_steps", 10000))
+        accumulation = int(training_values.pop("gradient_accumulation_steps", 1))
+        checkpoint_dir = Path(training_values.pop("checkpoint_dir", "checkpoints"))
         training_values.pop("max_steps", None)
         training_values.pop("warmup_steps", None)
-        training_values.pop("gradient_accumulation_steps", None)
-        training_values.pop("checkpoint_dir", None)
         run_training(
             model, TokenStream(args.tokens), steps=steps,
-            accumulation=int(_load_yaml(args.training_config).get("gradient_accumulation_steps", 1)),
-            checkpoint_dir=Path(_load_yaml(args.training_config).get("checkpoint_dir", "checkpoints")),
+            accumulation=accumulation, checkpoint_dir=checkpoint_dir,
             resume=args.resume, device=args.device, **training_values,
         )
 
