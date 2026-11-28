@@ -68,6 +68,7 @@ def main() -> None:
             args.llama_server, "--model", str(model_path),
             "--host", "127.0.0.1", "--port", str(args.port),
             "--ctx-size", str(args.ctx_size), "--n-gpu-layers", str(args.gpu_layers),
+            "--alias", teacher["name"],
         ]
         print("+", " ".join(command), flush=True)
         process = subprocess.Popen(command, cwd=ROOT)
