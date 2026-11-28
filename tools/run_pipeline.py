@@ -98,8 +98,12 @@ def main() -> None:
     accepted_teacher = 0
     if not args.skip_teachers:
         statuses = {}
-        for result in read_jsonl(validation_report):
-            statuses[result["line"]] = result["status"]
+        with validation_report.open(encoding="utf-8") as report:
+            for line in report:
+                if not line.strip():
+                    continue
+                result = json.loads(line)
+                statuses[result["line"]] = result["status"]
         for line_no, record in enumerate(read_jsonl(teacher_raw), 1):
             status = statuses.get(line_no, "missing")
             if status == "passed" or (args.keep_unvalidated and status == "skipped"):
