@@ -83,7 +83,7 @@ def main() -> None:
                 "line": line_no, "task_id": record.get("task_id"),
                 "teacher": record.get("teacher"), "model_id": record.get("model_id"),
                 "language": record.get("language"), "status": status, "detail": detail,
-            }, ensure_ascii=False) + "\\n")
+            }, ensure_ascii=False) + "\n")
             print(f"line {line_no}: {status}")
 
 
