@@ -117,7 +117,7 @@ The starter teacher task bank is `data/tasks/systems.jsonl`. The full pipeline d
 python tools/generate.py --prompt "Write a safe Rust file reader with a size limit" --max-new-tokens 256
 ```
 
-Training time and model quality depend on corpus size, training steps, and the locally available PyTorch backend. The pipeline does not make an unsupported GPU backend work automatically. Checkpointing remains resumable; if a run is interrupted, resume the underlying training command using the generated token stream and `checkpoints/latest.pt`. The current held-out metric is next-token loss/perplexity, not a coding benchmark, and successful compilation is not proof of program correctness.
+Training time and model quality depend on corpus size, training steps, and the locally available PyTorch backend. The pipeline does not make an unsupported GPU backend work automatically. Checkpointing remains resumable. If a run is interrupted, reuse the exact saved teacher outputs and validation report with `python tools/run_pipeline.py --reuse-teacher-data --resume checkpoints/latest.pt --steps 10000`. The current held-out metric is next-token loss/perplexity, not a coding benchmark, and successful compilation is not proof of program correctness.
 
 See [the full hybrid workflow guide](docs/DISTILLATION.md).
 
