@@ -1,0 +1,3 @@
+# Add only repositories whose exact license and revision have been reviewed.
+# Paths must point to local Git checkouts with a clean working tree.
+repositories: []
