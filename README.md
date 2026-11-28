@@ -74,7 +74,7 @@ After configuring the source manifest and reviewing teacher model licenses, run 
 python tools/run_pipeline.py --steps 10000
 ```
 
-The pipeline performs source collection, teacher generation (when using the direct endpoint method), compile-only validation, provenance checks, deduplication, train/validation split, tokenizer training, student training, held-out loss evaluation and export. To use the automatic GGUF teacher launcher first, run `python tools/run_teachers.py`, then use `--reuse-teacher-data` with the pipeline after the validation report has been created; see the distillation guide for details.
+The pipeline automatically downloads both configured GGUF teachers, starts each one sequentially with `llama-server`, generates examples, stops each server, validates the generated code, then continues with provenance checks, deduplication, train/validation split, tokenizer training, student training, held-out loss evaluation and export. You can also download the models alone with `python tools/download_teachers.py`, or generate teacher data without starting training with `python tools/run_teachers.py`.
 
 The pipeline requires at least 1,000,000 training tokens by default; `--allow-small-corpus` bypasses this gate for experiments only. This threshold is not a guarantee of coding ability: a genuinely useful from-scratch code model will need a much larger, diverse corpus and independent benchmarks. Check AMD GPU visibility with `python -c 'import torch; print(torch.cuda.is_available(), torch.version.hip)'`. The current held-out metric is next-token loss/perplexity, not a coding benchmark.
 
