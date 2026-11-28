@@ -75,7 +75,7 @@ python tools/run_pipeline.py --steps 10000
 
 Before running, set the exact model IDs and local endpoints in `configs/teachers.yaml`, then replace each `REVIEW_REQUIRED` model-license field only after reviewing the exact checkpoint terms. The pipeline refuses to train on teacher records whose model-license metadata remains unreviewed. To add a source corpus, pass `--source-corpus`; every source record must include repository ID, URL, immutable revision and reviewed license ID.
 
-The full pipeline performs generation, compile-only validation, provenance/license checks, deduplication, train/validation split, tokenizer training, student training, held-out next-token evaluation and export to `artifacts/final/`. The default student config is `configs/model-8gb.yaml` (approximately 90M parameters); `configs/model.yaml` is the small correctness-test configuration.
+The full pipeline performs allowlisted source collection, teacher generation, compile-only validation, provenance/license checks, deduplication, train/validation split, tokenizer training, student training, held-out next-token evaluation and export to `artifacts/final/`. It requires at least 1,000,000 training tokens unless `--allow-small-corpus` is explicitly supplied for a non-final experiment. This is only a minimum data gate, not a quality guarantee. The default student config is `configs/model-8gb.yaml` (approximately 90M parameters); `configs/model.yaml` is the small correctness-test configuration.
 
 Run the exported model with:
 
@@ -102,4 +102,4 @@ repositories:
     license_id: MIT
 ```
 
-The full pipeline invokes this collector automatically when no explicit `--source-corpus` is supplied.
+The full pipeline invokes this collector automatically when no explicit `--source-corpus` is supplied. The default manifest is empty, so you must populate it with approved repositories to build a substantial source corpus.
