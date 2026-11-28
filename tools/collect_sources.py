@@ -13,7 +13,7 @@ from librecode.data.scan import scan_repository
 
 DEFAULT_EXTENSIONS = {
     ".c", ".h", ".cc", ".cpp", ".hpp", ".rs", ".go", ".py", ".sh",
-    ".toml", ".yaml", ".yml", ".json", ". Makefile".strip(),
+    ".toml", ".yaml", ".yml", ".json", ".proto", ".conf", ".ini", ".cmake",
 }
 
 
