@@ -49,13 +49,7 @@ librecode scan /path/to/source data/raw/source.jsonl \
   --license-id MIT
 ```
 
-Train a tokenizer on the collected corpus:
-
-```bash
-python -m librecode.tokenizer.train
-```
-
-The tokenizer module currently exposes a Python function; call it with an explicit corpus and output directory:
+Train a tokenizer on the collected corpus with the Python API:
 
 ```bash
 python -c 'from pathlib import Path; from librecode.tokenizer.train import train_tokenizer; train_tokenizer(Path("data/raw/source.jsonl"), Path("artifacts/tokenizer"), 8192)'
