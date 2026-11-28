@@ -45,7 +45,7 @@ def validate(language: str, source: str, root: Path) -> tuple[str, str]:
         suffix = ".c" if language == "c" else ".cpp"
         target = root / ("candidate" + suffix)
         target.write_text(source, encoding="utf-8")
-        return run([compiler, "-fsyntax-only", str(target)], 60)
+        return run([compiler, "-std=c11" if language == "c" else "-std=c++20", "-fsyntax-only", str(target)], 60)
     if language == "go":
         if not shutil.which("go"):
             return "skipped", "Go toolchain not installed"
