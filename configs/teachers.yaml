@@ -1,0 +1,22 @@
+# Local OpenAI-compatible inference endpoints. Set model IDs to the exact names served locally.
+# Keep teacher outputs separate from source-code corpus until validated.
+strategy: hybrid
+teachers:
+  - name: qwen-coder
+    family: Qwen Coder
+    endpoint: http://127.0.0.1:8080/v1
+    model: SET_EXACT_LOCAL_MODEL_ID
+    license_id: REVIEW_REQUIRED
+    enabled: true
+  - name: deepseek-coder
+    family: DeepSeek Coder
+    endpoint: http://127.0.0.1:8081/v1
+    model: SET_EXACT_LOCAL_MODEL_ID
+    license_id: REVIEW_REQUIRED
+    enabled: true
+generation:
+  temperature: 0.2
+  max_tokens: 1200
+  timeout_seconds: 180
+  # The script writes one JSONL record per task and teacher response.
+  output_dir: data/teacher_raw
