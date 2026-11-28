@@ -85,3 +85,21 @@ python tools/generate.py --prompt "Write a safe Rust file reader with a size lim
 
 Compiler checks are not a security sandbox. They do not execute the generated program, but compilers process untrusted source; run the pipeline in a disposable environment without secrets. The held-out metric is token loss/perplexity, not a coding benchmark. A model artifact is not considered useful until it passes independent code-generation, compile and test benchmarks.
 
+
+## Automatic source collection
+
+To include source repositories automatically, add entries to `configs/sources.yaml`. Each entry must point to a local Git checkout, an exact commit SHA, the repository URL and a reviewed license identifier. The collector verifies that the checkout is at that exact commit and has no uncommitted changes before scanning it. It does not choose repositories or decide whether their licenses are compatible for you.
+
+Example entry:
+
+```yaml
+repositories:
+  - enabled: true
+    path: /srv/src/example-project
+    repository_id: example/project
+    repository_url: https://example.org/example/project
+    revision: FULL_COMMIT_SHA
+    license_id: MIT
+```
+
+The full pipeline invokes this collector automatically when no explicit `--source-corpus` is supplied.
