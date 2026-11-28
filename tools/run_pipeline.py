@@ -117,7 +117,7 @@ def main() -> None:
                 raise SystemExit("No reusable teacher data and validation report found.")
         else:
             teacher_raw.unlink(missing_ok=True)
-            execute([sys.executable, "tools/generate_teacher_data.py",
+            execute([sys.executable, "tools/run_teachers.py",
                      "--config", str(args.teacher_config), "--tasks", str(args.tasks),
                      "--output", str(teacher_raw)])
             execute([sys.executable, "tools/validate_teacher_data.py", str(teacher_raw),
