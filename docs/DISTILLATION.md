@@ -43,7 +43,7 @@ The output contains the generated source in the `text` field, so it can be token
 
 ## Validate before training
 
-Generated code is untrusted data. Review it for unsafe operations, secrets, copied large passages, incorrect APIs, poor style and hallucinated dependencies. Run relevant compilers, linters and tests in an isolated environment with no secrets and no network access. The optional validator performs syntax/compile checks for Python, Go and Rust when their toolchains are installed:
+Generated code is untrusted data. Review it for unsafe operations, secrets, copied large passages, incorrect APIs, poor style and hallucinated dependencies. Run relevant compilers, linters and tests in a disposable sandbox with no secrets and no network access. The optional validator performs syntax/compile checks for Python, Go and Rust when their toolchains are installed. It does not execute the generated Python, Go or Rust program (Go uses compile-only test mode):
 
 ```bash
 python tools/validate_teacher_data.py data/teacher_raw/systems.jsonl \
