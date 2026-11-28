@@ -89,6 +89,38 @@ python tools/generate_teacher_data.py \
 
 Review and validate generated records before merging them into any training corpus. See [the distillation guide](docs/DISTILLATION.md) for task format, provenance, model-license review, validation, and hardware guidance. Teacher model IDs are placeholders until configured; no teacher checkpoint or license is assumed by default.
 
+## One-command hybrid pipeline
+
+Install the project and development dependencies:
+
+```bash
+python -m pip install -e ".[dev]"
+```
+
+Before running, edit `configs/teachers.yaml`: set the exact local model IDs and endpoints for Qwen Coder and DeepSeek Coder, and replace `REVIEW_REQUIRED` only after checking the exact checkpoint license. The pipeline deliberately rejects teacher records whose model-license metadata has not been reviewed.
+
+Then run the full local pipeline (teacher generation, compile-only validation, provenance checks, deduplication, train/validation split, tokenizer training, student training, held-out loss evaluation and export):
+
+```bash
+python tools/run_pipeline.py --steps 10000
+```
+
+Add a reviewed source corpus with mandatory `repository_id`, `repository_url`, `revision`, and `license_id` metadata:
+
+```bash
+python tools/run_pipeline.py --source-corpus data/accepted/source.jsonl --steps 10000
+```
+
+The starter teacher task bank is `data/tasks/systems.jsonl`. The pipeline writes the exported student to `artifacts/final/`. To generate code:
+
+```bash
+python tools/generate.py --prompt "Write a safe Rust file reader with a size limit" --max-new-tokens 256
+```
+
+Training time and model quality depend on corpus size, training steps, and the locally available PyTorch backend. The pipeline does not make an unsupported GPU backend work automatically. Checkpointing remains resumable; if a run is interrupted, resume the underlying training command using the generated token stream and `checkpoints/latest.pt`. The current held-out metric is next-token loss/perplexity, not a coding benchmark, and successful compilation is not proof of program correctness.
+
+See [the full hybrid workflow guide](docs/DISTILLATION.md).
+
 ## Development
 
 - Python 3.11+
