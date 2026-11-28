@@ -9,7 +9,7 @@ description = "Experimental code-only language model trained from scratch"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "License to be determined" }
-dependencies = ["torch>=2.3", "numpy>=1.26", "PyYAML>=6.0", "tokenizers>=0.19"]
+dependencies = ["torch>=2.3", "numpy>=1.26", "PyYAML>=6.0", "tokenizers>=0.19", "huggingface_hub>=0.25"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.5", "mypy>=1.10"]
