@@ -81,8 +81,8 @@ def main() -> None:
         )
     if args.reuse_teacher_data and args.skip_teachers:
         parser.error("--reuse-teacher-data cannot be combined with --skip-teachers")
-    if args.source_corpus is None and args.skip_teachers:
-        parser.error("Provide --source-corpus or enable teacher generation")
+    if args.source_corpus is None and args.skip_teachers and not args.source_manifest.is_file():
+        parser.error("Provide --source-corpus or a source manifest")
     if args.source_corpus is not None and not args.source_corpus.is_file():
         parser.error(f"Source corpus not found: {args.source_corpus}")
     if not args.skip_teachers and not args.reuse_teacher_data and not args.tasks.is_file():
