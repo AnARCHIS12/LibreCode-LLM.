@@ -57,6 +57,9 @@ def main() -> None:
     parser.add_argument("--model-config", type=Path, default=Path("configs/model-8gb.yaml"))
     parser.add_argument("--training-config", type=Path, default=Path("configs/training.yaml"))
     parser.add_argument("--steps", type=int, default=None)
+    parser.add_argument("--minimum-training-tokens", type=int, default=1_000_000)
+    parser.add_argument("--allow-small-corpus", action="store_true",
+                        help="bypass the minimum-token quality gate for experiments only")
     parser.add_argument("--device", default=None, help="cpu or cuda; backend must be tested")
     parser.add_argument("--skip-teachers", action="store_true")
     parser.add_argument("--reuse-teacher-data", action="store_true",
@@ -71,6 +74,8 @@ def main() -> None:
 
     if not 0.01 <= args.validation_ratio <= 0.5:
         parser.error("--validation-ratio must be between 0.01 and 0.5")
+    if args.minimum_training_tokens < 1:
+        parser.error("--minimum-training-tokens must be positive")
     import torch
     if args.device == "cuda" and not torch.cuda.is_available():
         parser.error("PyTorch cannot see a CUDA/ROCm-compatible GPU; verify the installed backend.")
@@ -197,6 +202,13 @@ def main() -> None:
 
     model_values = yaml.safe_load(args.model_config.read_text(encoding="utf-8"))
     train_token_count = train_tokens.stat().st_size // 4
+    if train_token_count < args.minimum_training_tokens and not args.allow_small_corpus:
+        raise SystemExit(
+            f"Only {train_token_count:,} training tokens; at least "
+            f"{args.minimum_training_tokens:,} required. Add approved source repositories "
+            "or use --allow-small-corpus for an experiment (not a final model)."
+        )
+    val_token_count = val_tokens.stat().st_size // 4
     effective_seq_len = min(int(model_values["max_seq_len"]), train_token_count - 1)
     if effective_seq_len < 2:
         raise SystemExit("Training corpus is too small for a sequence length of 2.")
@@ -262,6 +274,8 @@ def main() -> None:
         "student_initialization": "random",
         "teacher_families": ["Qwen Coder", "DeepSeek Coder"],
         "training_records": len(train_rows),
+        "training_tokens": train_token_count,
+        "validation_tokens": val_token_count,
         "validation_records": len(val_rows),
         "accepted_teacher_records": accepted_teacher,
         "unique_records": len(combined),
