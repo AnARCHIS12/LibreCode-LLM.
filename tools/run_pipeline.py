@@ -167,9 +167,18 @@ def main() -> None:
     encode_corpus(train_jsonl, tokenizer_path, train_tokens)
     encode_corpus(val_jsonl, tokenizer_path, val_tokens)
 
+    model_values = yaml.safe_load(args.model_config.read_text(encoding="utf-8"))
+    train_token_count = train_tokens.stat().st_size // 4
+    effective_seq_len = min(int(model_values["max_seq_len"]), train_token_count - 1)
+    if effective_seq_len < 2:
+        raise SystemExit("Training corpus is too small for a sequence length of 2.")
+    model_values["max_seq_len"] = effective_seq_len
+    effective_model_config = processed_dir / "model.effective.yaml"
+    effective_model_config.write_text(yaml.safe_dump(model_values, sort_keys=False), encoding="utf-8")
+
     train_command = [sys.executable, "-m", "librecode.cli", "train",
                      "--tokens", str(train_tokens),
-                     "--model-config", str(args.model_config),
+                     "--model-config", str(effective_model_config),
                      "--training-config", str(args.training_config)]
     if args.steps is not None:
         train_command += ["--steps", str(args.steps)]
@@ -185,9 +194,12 @@ def main() -> None:
     from librecode.model import LibreCodeLM
     from librecode.training.checkpoint import load_checkpoint
 
-    model_values = yaml.safe_load(args.model_config.read_text(encoding="utf-8"))
+    training_values = yaml.safe_load(args.training_config.read_text(encoding="utf-8"))
+    checkpoint_dir = Path(training_values.get("checkpoint_dir", "checkpoints"))
+    if not checkpoint_dir.is_absolute():
+        checkpoint_dir = ROOT / checkpoint_dir
+    checkpoint = checkpoint_dir / "latest.pt"
     model = LibreCodeLM(ModelConfig(**model_values))
-    checkpoint = ROOT / "checkpoints" / "latest.pt"
     device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
     load_checkpoint(checkpoint, model, map_location=device, restore_rng=False)
     model.to(device).eval()
@@ -212,7 +224,7 @@ def main() -> None:
     state = torch.load(checkpoint, map_location="cpu", weights_only=False)
     torch.save(state["model"], final_dir / "model_state.pt")
     shutil.copy2(tokenizer_path, final_dir / "tokenizer.json")
-    shutil.copy2(args.model_config, final_dir / "model.yaml")
+    shutil.copy2(effective_model_config, final_dir / "model.yaml")
     manifest = {
         "project": "LibreCode-LLM",
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -226,6 +238,7 @@ def main() -> None:
         "seed": args.seed,
         "device": device,
         "checkpoint_step": int(state["step"]),
+        "max_seq_len": effective_seq_len,
         "metrics": metrics,
         "files": ["model_state.pt", "tokenizer.json", "model.yaml"],
     }
