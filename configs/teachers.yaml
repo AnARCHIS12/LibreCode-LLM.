@@ -1,22 +1,29 @@
-# Local OpenAI-compatible inference endpoints. Set model IDs to the exact names served locally.
-# Keep teacher outputs separate from source-code corpus until validated.
+# GGUF teacher models for 8 GB VRAM. They are loaded one at a time.
+# Downloads are performed by tools/download_teachers.py from Hugging Face.
 strategy: hybrid
 teachers:
   - name: qwen-coder
     family: Qwen Coder
+    hf_repo: Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF
+    hf_file: qwen2.5-coder-1.5b-instruct-q4_k_m.gguf
+    revision: main
+    local_path: models/teachers/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf
     endpoint: http://127.0.0.1:8080/v1
-    model: SET_EXACT_LOCAL_MODEL_ID
+    model: qwen-coder
     license_id: REVIEW_REQUIRED
     enabled: true
   - name: deepseek-coder
     family: DeepSeek Coder
-    endpoint: http://127.0.0.1:8081/v1
-    model: SET_EXACT_LOCAL_MODEL_ID
+    hf_repo: tensorblock/deepseek-coder-1.3b-instruct-GGUF
+    hf_file: deepseek-coder-1.3b-instruct-Q4_K_M.gguf
+    revision: main
+    local_path: models/teachers/deepseek-coder-1.3b-instruct-q4_k_m.gguf
+    endpoint: http://127.0.0.1:8080/v1
+    model: deepseek-coder
     license_id: REVIEW_REQUIRED
     enabled: true
 generation:
   temperature: 0.2
   max_tokens: 1200
   timeout_seconds: 180
-  # The script writes one JSONL record per task and teacher response.
   output_dir: data/teacher_raw
