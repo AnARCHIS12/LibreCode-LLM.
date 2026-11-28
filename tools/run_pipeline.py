@@ -58,6 +58,10 @@ def main() -> None:
     parser.add_argument("--steps", type=int, default=None)
     parser.add_argument("--device", default=None, help="cpu or cuda; backend must be tested")
     parser.add_argument("--skip-teachers", action="store_true")
+    parser.add_argument("--reuse-teacher-data", action="store_true",
+                        help="reuse previously generated teacher JSONL and validation report")
+    parser.add_argument("--resume", type=Path, default=None,
+                        help="resume training from an existing trusted checkpoint")
     parser.add_argument("--keep-unvalidated", action="store_true",
                         help="include skipped compiler checks (not recommended)")
     parser.add_argument("--validation-ratio", type=float, default=0.05)
@@ -66,11 +70,13 @@ def main() -> None:
 
     if not 0.01 <= args.validation_ratio <= 0.5:
         parser.error("--validation-ratio must be between 0.01 and 0.5")
+    if args.reuse_teacher_data and args.skip_teachers:
+        parser.error("--reuse-teacher-data cannot be combined with --skip-teachers")
     if args.source_corpus is None and args.skip_teachers:
         parser.error("Provide --source-corpus or enable teacher generation")
     if args.source_corpus is not None and not args.source_corpus.is_file():
         parser.error(f"Source corpus not found: {args.source_corpus}")
-    if not args.skip_teachers and not args.tasks.is_file():
+    if not args.skip_teachers and not args.reuse_teacher_data and not args.tasks.is_file():
         parser.error(f"Task file not found: {args.tasks}")
 
     data_dir = ROOT / "data"
@@ -85,12 +91,16 @@ def main() -> None:
     teacher_raw = raw_dir / "pipeline.jsonl"
     validation_report = raw_dir / "pipeline.validation.jsonl"
     if not args.skip_teachers:
-        teacher_raw.unlink(missing_ok=True)
-        execute([sys.executable, "tools/generate_teacher_data.py",
-                 "--config", str(args.teacher_config), "--tasks", str(args.tasks),
-                 "--output", str(teacher_raw)])
-        execute([sys.executable, "tools/validate_teacher_data.py", str(teacher_raw),
-                 "--report", str(validation_report)])
+        if args.reuse_teacher_data:
+            if not teacher_raw.is_file() or not validation_report.is_file():
+                raise SystemExit("No reusable teacher data and validation report found.")
+        else:
+            teacher_raw.unlink(missing_ok=True)
+            execute([sys.executable, "tools/generate_teacher_data.py",
+                     "--config", str(args.teacher_config), "--tasks", str(args.tasks),
+                     "--output", str(teacher_raw)])
+            execute([sys.executable, "tools/validate_teacher_data.py", str(teacher_raw),
+                     "--report", str(validation_report)])
 
     combined: list[dict] = []
     if args.source_corpus is not None:
@@ -186,6 +196,8 @@ def main() -> None:
         train_command += ["--steps", str(args.steps)]
     if args.device:
         train_command += ["--device", args.device]
+    if args.resume:
+        train_command += ["--resume", str(args.resume)]
     execute(train_command)
 
     # Evaluate held-out next-token loss using the trained checkpoint.
